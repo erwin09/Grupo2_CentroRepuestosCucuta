@@ -9,7 +9,7 @@ const Marcas = {
         return callback(err);
       }
       const insertedId = marca.Id_marca;
-      const selectQuery = `SELECT * FROM marcas WHERE Id_marca = ?`;
+      const selectQuery = `SELECT * FROM marcas WHERE Id_marca = ? AND deleted_at IS NULL`;
       db.query(selectQuery, [insertedId], (err, rows) => {
         if (err) {
           console.error(err);
@@ -22,7 +22,7 @@ const Marcas = {
   },
 
   getAll: (callback) => {
-    db.query('SELEct * FROM marcas', (err, result) => {
+    db.query('SELECT * FROM marcas WHERE deleted_at IS NULL', (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -32,7 +32,7 @@ const Marcas = {
   },
 
   getById: (idmarca, callback) => {
-    db.query('SELECT * FROM marcas WHERE Id_marca = ?', [idmarca], (err, result) => {
+    db.query('SELECT * FROM marcas WHERE Id_marca = ? AND deleted_at IS NULL', [idmarca], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -43,7 +43,7 @@ const Marcas = {
 
   getByName: (nameMarca) => {
     return new Promise((resolve, reject) => {
-      db.query('SELECT * FROM marcas WHERE nombre = ?', [nameMarca], (err, result) => {
+      db.query('SELECT * FROM marcas WHERE nombre = ? AND deleted_at IS NULL', [nameMarca], (err, result) => {
         if (err) {
           console.error(err);
           return reject(err);
@@ -64,8 +64,8 @@ const Marcas = {
     });
   },
 
-  delete: (idmarca, callback) => {
-    db.query('DELET FROM marcas WHERE Id_marca = ?', [idmarca], (err, result) => {
+  delete: (idmarca, actor, callback) => {
+    db.query('UPDATE marcas SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE Id_marca = ? AND deleted_at IS NULL', [actor, actor, idmarca], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);

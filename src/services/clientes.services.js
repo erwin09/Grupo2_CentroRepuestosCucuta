@@ -7,14 +7,31 @@ const crearCliente = async (clienteData) => {
   if (!Num_doc || !tip_doc || !nombre_usuario || !apellidos || !telefono || !email || !rol || !estado || !direccion || !contrasena || !fecha_registro) {
     throw new Error('Todos los campos son necesarios');
   }
-  console.log("clientedata", clienteData);
-
-
   const saltRounds = 10;
   const contraseñaHash = await bcrypt.hash(contrasena, saltRounds);
-  const nuevoCliente = { Num_doc, tip_doc, nombre_usuario, apellidos, telefono, email, rol, estado, direccion, contrasena: contraseñaHash, fecha_registro };
-  console.log(" nuevocliente", nuevoCliente);
-  return await ClienteModel.create(nuevoCliente);
+  const nuevoCliente = {
+    Num_doc,
+    tip_doc,
+    nombre_usuario,
+    apellidos,
+    telefono,
+    email,
+    rol,
+    estado,
+    direccion,
+    contrasena: contraseñaHash,
+    fecha_registro,
+    created_by: clienteData.created_by,
+    updated_by: clienteData.updated_by
+  };
+  const result = await ClienteModel.create(nuevoCliente);
+  await new Promise((resolve, reject) => {
+    ClienteModel.assignRole(Num_doc, rol, (err) => {
+      if (err) return reject(err);
+      resolve();
+    });
+  });
+  return result;
 };
 
 
@@ -32,15 +49,11 @@ const obtenerPorId = async (idData) => {
     ClienteModel.getById(idData, (err, cliente) => {
       if (err) return reject(err);
       resolve(cliente);
-      console.log("respuesta consulta cliente por id", cliente);
-
     });
   });
 };
 
 const enviarCodigoRecuperacion = (Num_doc) => {
-  console.log("ya esta enviando codigo");
-
   return new Promise((resolve, reject) => {
     const generarCodigo = () => Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -51,8 +64,6 @@ const enviarCodigoRecuperacion = (Num_doc) => {
       }
 
       const usuario = resultados[0];
-      console.log("resultado get by", usuario);
-
       const codigo = generarCodigo();
       const fecha = new Date();
 
@@ -66,10 +77,10 @@ const enviarCodigoRecuperacion = (Num_doc) => {
           return Notificador.enviarCodigoRecuperacion(telefono, codigo);
         })
         .then(() => {
-          resolve(codigo); 
+          resolve(codigo);
         })
         .catch((err) => {
-          reject(err); 
+          reject(err);
         });
     });
   });

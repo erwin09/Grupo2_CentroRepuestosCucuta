@@ -2,11 +2,11 @@ const Cita = require('../models/citas.model');
 const db = require('../config/db');
 const crearCita = async (datos) => {
   const { Id_cita, nombre, fecha, estado, ID_vehiculo } = datos;
-  if (!Id_cita || !nombre || !fecha || !estado || !ID_vehiculo ) {
+  if (!Id_cita || !nombre || !fecha || !estado || !ID_vehiculo) {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoCita = { Id_cita, nombre, fecha, estado, ID_vehiculo };
+  const nuevoCita = { Id_cita, nombre, fecha, estado, ID_vehiculo, created_by: datos.created_by, updated_by: datos.updated_by };
   return new Promise((resolve, reject) => {
     Cita.create(nuevoCita, (err, result) => {
       if (err) return reject(err);
@@ -61,8 +61,8 @@ const obtenerPorIdCita = async (idCita) => {
 };
 
 const actualizarCita = async (idCita, datos) => {
-  return new Promise ((resolve, reject) => {
-    Cita.update(idCita, datos,(err, result) => {
+  return new Promise((resolve, reject) => {
+    Cita.update(idCita, datos, (err, result) => {
       if (err) return reject(err);
       resolve(result);
     });

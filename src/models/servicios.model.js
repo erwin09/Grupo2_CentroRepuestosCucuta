@@ -1,19 +1,19 @@
 const db = require('../config/db')
 
 const Servicio = {
-    create: (servicio, callback) => {
+  create: (servicio, callback) => {
     const query = `INSERT INTO servicios SET ?`;
     db.query(query, servicio, (err, results) => {
       if (err) {
         console.error(err);
-      return callback(err);
+        return callback(err);
       }
       callback(null, results);
     });
   },
 
   getAll: (callback) => {
-    db.query('SELEct * FROM servicios', (err, result) => {
+    db.query('SELECT * FROM servicios WHERE deleted_at IS NULL', (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -23,7 +23,7 @@ const Servicio = {
   },
 
   getById: (Id_servicios, callback) => {
-    db.query('SELECT * FROM servicios WHERE Id_servicios = ?', [Id_servicios], (err, result) => {
+    db.query('SELECT * FROM servicios WHERE Id_servicios = ? AND deleted_at IS NULL', [Id_servicios], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -35,7 +35,7 @@ const Servicio = {
   update: (Id_servicios, servicio, callback) => {
     const query = ('UPDATE servicios SET ? WHERE Id_servicios = ?');
     db.query(query, [servicio, Id_servicios], (err, result) => {
-      if (err){
+      if (err) {
         console.error(err);
         return callback(err);
       }
@@ -43,9 +43,9 @@ const Servicio = {
     });
   },
 
-  delete : (Id_servicios, callback) => {
-    db.query('DELET FROM servicios WHERE Id_servicios = ?', [Id_servicios], (err, result) => {
-      if (err){
+  delete: (Id_servicios, actor, callback) => {
+    db.query('UPDATE servicios SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE Id_servicios = ? AND deleted_at IS NULL', [actor, actor, Id_servicios], (err, result) => {
+      if (err) {
         console.error(err);
         return callback(err);
       }

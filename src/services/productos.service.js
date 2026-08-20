@@ -5,12 +5,12 @@ const detProve = require('../services/detalle_proveedor.service');
 const crearProducto = async (datos) => {
   const { Id_producto, nombre, linea, descripcion, estado, precio } = datos;
   console.log("datos en el crear producto", datos);
-  
+
   if (!Id_producto || !nombre || !linea || !descripcion || !estado || !precio) {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoProducto = { Id_producto, nombre, linea, descripcion, estado, precio };
+  const nuevoProducto = { Id_producto, nombre, linea, descripcion, estado, precio, created_by: datos.created_by, updated_by: datos.updated_by };
   return new Promise((resolve, reject) => {
     Producto.create(nuevoProducto, (err, result) => {
       if (err) return reject(err);
@@ -33,7 +33,7 @@ const crearProductoCompleto = async (datos) => {
   } = datos;
 
   console.log("datos producto nuevo", datos);
-  
+
 
   if (!Id_producto || !nombre || !linea || !descripcion || !estado === undefined || precio === undefined || cantidad === undefined || !Id_marca || !Id_proveedor) {
     throw new Error('Todos los campos del producto y la cantidad son necesarios');
@@ -41,18 +41,22 @@ const crearProductoCompleto = async (datos) => {
 
   try {
 
-    const nuevoProducto = { Id_producto, nombre, linea, descripcion, estado, precio };
+    const nuevoProducto = { Id_producto, nombre, linea, descripcion, estado, precio, created_by: datos.created_by, updated_by: datos.updated_by };
     await crearProducto(nuevoProducto);
 
     await detMarca.crearDetalleMarca({
       ID_producto: Id_producto,
       ID_marca: Id_marca,
       cantidad: cantidad,
+      created_by: datos.created_by,
+      updated_by: datos.updated_by,
     });
 
     await detProve.crearDetalleProveedor({
       ID_producto: Id_producto,
       ID_proveedor: Id_proveedor,
+      created_by: datos.created_by,
+      updated_by: datos.updated_by,
     });
 
     return { message: 'Producto creado correctamente' };
@@ -81,9 +85,9 @@ const actualizarProductoCompleto = async (datos) => {
 
   try {
 
-    const datosProducto = { nombre, linea, descripcion, estado, precio };
+    const datosProducto = { nombre, linea, descripcion, estado, precio, updated_by: datos.updated_by };
     await Producto.updateCamposBasicos(Id_producto, datosProducto);
-    
+
     return { message: 'Producto actualizado correctamente con sus relaciones' };
 
   } catch (error) {

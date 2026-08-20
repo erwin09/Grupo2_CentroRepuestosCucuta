@@ -2,13 +2,13 @@ const Marca = require('../models/marcas.model');
 
 const crearMarca = async (datos) => {
   const { Id_marca, nombre, procedencia } = datos;
-  console.log("datos marcas", datos );
-  
-  if (!Id_marca || !nombre || !procedencia ) {
+  console.log("datos marcas", datos);
+
+  if (!Id_marca || !nombre || !procedencia) {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoMarca = { Id_marca, nombre, procedencia };
+  const nuevoMarca = { Id_marca, nombre, procedencia, created_by: datos.created_by, updated_by: datos.updated_by };
   return new Promise((resolve, reject) => {
     Marca.create(nuevoMarca, (err, result) => {
       if (err) return reject(err);
@@ -45,8 +45,8 @@ const obtenerPorNameMarca = async (nombreMarca) => {
 };
 
 const actualizarMarca = async (idMarca, datos) => {
-  return new Promise ((resolve, reject) => {
-    Marca.update(idMarca, datos,(err, result) => {
+  return new Promise((resolve, reject) => {
+    Marca.update(idMarca, datos, (err, result) => {
       if (err) return reject(err);
       resolve(result);
     });

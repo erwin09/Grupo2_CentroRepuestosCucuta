@@ -1,0 +1,110 @@
+8.0.42
+
+citas
+detalles_marca
+detalles_notificacion
+detalles_producto
+detalles_proveedor
+detalles_servicio
+mantenimientos
+marcas
+notificaciones
+productos
+proveedores
+servicios
+usuarios
+vehiculos
+
+usuarios	CREATE TABLE `usuarios` (
+   `Num_doc` varchar(150) NOT NULL,
+   `tip_doc` varchar(150) NOT NULL,
+   `nombre_usuario` varchar(150) NOT NULL,
+   `apellidos` varchar(150) NOT NULL,
+   `telefono` varchar(150) NOT NULL,
+   `email` varchar(150) DEFAULT NULL,
+   `rol` varchar(150) NOT NULL,
+   `estado` tinyint(1) DEFAULT NULL,
+   `direccion` varchar(150) DEFAULT NULL,
+   `contrasena` varchar(150) DEFAULT NULL,
+   `fecha_registro` date DEFAULT NULL,
+   `codigo_recuperacion` varchar(10) DEFAULT NULL,
+   `fecha_codigo` datetime DEFAULT NULL,
+   PRIMARY KEY (`Num_doc`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+vehiculos	CREATE TABLE `vehiculos` (
+   `placa` varchar(150) NOT NULL,
+   `marca` varchar(150) DEFAULT NULL,
+   `modelo` varchar(150) DEFAULT NULL,
+   `color` varchar(150) DEFAULT NULL,
+   `tipo_motor` varchar(150) DEFAULT NULL,
+   `ID_usuario` varchar(150) DEFAULT NULL,
+   PRIMARY KEY (`placa`),
+   KEY `ID_usuario` (`ID_usuario`),
+   CONSTRAINT `vehiculos_ibfk_1` FOREIGN KEY (`ID_usuario`) REFERENCES `usuarios` (`Num_doc`) ON UPDATE CASCADE
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ mantenimientos	CREATE TABLE `mantenimientos` (
+   `Id_mantenimientos` varchar(150) NOT NULL,
+   `fecha` date DEFAULT NULL,
+   `descripcion` varchar(255) NOT NULL,
+   `ID_vehiculo` varchar(150) DEFAULT NULL,
+   PRIMARY KEY (`Id_mantenimientos`),
+   KEY `ID_vehiculo` (`ID_vehiculo`),
+   CONSTRAINT `mantenimientos_ibfk_1` FOREIGN KEY (`ID_vehiculo`) REFERENCES `vehiculos` (`placa`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+detalles_producto	CREATE TABLE `detalles_producto` (
+   `ID_producto` varchar(150) DEFAULT NULL,
+   `ID_mantenimiento` varchar(150) DEFAULT NULL,
+   `cantidad` int DEFAULT NULL,
+   `precio` int DEFAULT NULL,
+   KEY `ID_producto` (`ID_producto`),
+   KEY `ID_historial` (`ID_mantenimiento`),
+   CONSTRAINT `detalles_producto_ibfk_1` FOREIGN KEY (`ID_producto`) REFERENCES `productos` (`Id_producto`),
+   CONSTRAINT `detalles_producto_ibfk_2` FOREIGN KEY (`ID_mantenimiento`) REFERENCES `mantenimientos` (`Id_mantenimientos`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ detalles_servicio	CREATE TABLE `detalles_servicio` (
+   `ID_mantenimiento` varchar(150) DEFAULT NULL,
+   `ID_servicio` varchar(150) DEFAULT NULL,
+   `precio` int DEFAULT NULL,
+   `tecnico` varchar(150) DEFAULT NULL,
+   KEY `ID_historial` (`ID_mantenimiento`),
+   KEY `ID_servicio` (`ID_servicio`),
+   CONSTRAINT `detalles_servicio_ibfk_1` FOREIGN KEY (`ID_mantenimiento`) REFERENCES `mantenimientos` (`Id_mantenimientos`),
+   CONSTRAINT `detalles_servicio_ibfk_2` FOREIGN KEY (`ID_servicio`) REFERENCES `servicios` (`Id_servicios`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ citas	CREATE TABLE `citas` (
+   `Id_cita` varchar(150) NOT NULL,
+   `nombre` varchar(150) NOT NULL,
+   `fecha` date DEFAULT NULL,
+   `ID_vehiculo` varchar(150) DEFAULT NULL,
+   `estado` varchar(20) DEFAULT NULL,
+   PRIMARY KEY (`Id_cita`),
+   KEY `ID_vehiculo_idx` (`ID_vehiculo`),
+   CONSTRAINT `ID_vehiculo` FOREIGN KEY (`ID_vehiculo`) REFERENCES `vehiculos` (`placa`) ON DELETE RESTRICT ON UPDATE CASCADE
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ productos	CREATE TABLE `productos` (
+   `Id_producto` varchar(150) NOT NULL,
+   `nombre` varchar(150) NOT NULL,
+   `linea` varchar(150) DEFAULT NULL,
+   `descripcion` varchar(255) DEFAULT NULL,
+   `estado` tinyint(1) DEFAULT NULL,
+   `precio` double DEFAULT NULL,
+   PRIMARY KEY (`Id_producto`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ servicios	CREATE TABLE `servicios` (
+   `Id_servicios` varchar(150) NOT NULL,
+   `nombre` varchar(150) NOT NULL,
+   `precio` int NOT NULL,
+   `tiempo_estimado` varchar(150) NOT NULL,
+   `descripcion` varchar(255) DEFAULT NULL,
+   PRIMARY KEY (`Id_servicios`)
+ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+ cliente	4
+administrador	1

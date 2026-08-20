@@ -3,12 +3,12 @@ const DetalleProveedor = require('../models/detalle_proveedor.model');
 const crearDetalleProveedor = async (datos) => {
   const { ID_producto, ID_proveedor } = datos;
   console.log("datos del proveedor", datos);
-  
-  if (!ID_producto || !ID_proveedor ) {
+
+  if (!ID_producto || !ID_proveedor) {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoDetalleProveedor = { ID_producto, ID_proveedor };
+  const nuevoDetalleProveedor = { ID_producto, ID_proveedor, created_by: datos.created_by, updated_by: datos.updated_by };
   return new Promise((resolve, reject) => {
     DetalleProveedor.create(nuevoDetalleProveedor, (err, result) => {
       if (err) return reject(err);
@@ -36,8 +36,8 @@ const obtenerPorIdDetallesProveedor = async (IdProducto, IdProveedor) => {
 };
 
 const actualizarDetalleProveedor = async (IdProducto, IdProveedor, datos) => {
-  return new Promise ((resolve, reject) => {
-    DetalleProveedor.update(IdProducto, IdProveedor, datos,(err, result) => {
+  return new Promise((resolve, reject) => {
+    DetalleProveedor.update(IdProducto, IdProveedor, datos, (err, result) => {
       if (err) return reject(err);
       resolve(result);
     });

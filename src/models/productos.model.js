@@ -31,7 +31,8 @@ const Productos = {
       LEFT JOIN detalles_marca dm ON  p.Id_producto = dm.ID_producto
       LEFT JOIN marcas m ON dm.ID_marca = m.Id_marca
       LEFT JOIN detalles_proveedor dp ON p.Id_producto = dp.ID_producto
-      LEFT JOIN proveedores pr ON dp.ID_proveedor = pr.Id_proveedor`, (err, result) => {
+      LEFT JOIN proveedores pr ON dp.ID_proveedor = pr.Id_proveedor
+      WHERE p.deleted_at IS NULL`, (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -41,7 +42,7 @@ const Productos = {
   },
 
   getAll: (callback) => {
-    db.query('SELEct * FROM productos', (err, result) => {
+    db.query('SELECT * FROM productos WHERE deleted_at IS NULL', (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -51,7 +52,7 @@ const Productos = {
   },
 
   getById: (idProducto, callback) => {
-    db.query('SELECT * FROM productos WHERE Id_producto = ?', [idProducto], (err, result) => {
+    db.query('SELECT * FROM productos WHERE Id_producto = ? AND deleted_at IS NULL', [idProducto], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -72,17 +73,17 @@ const Productos = {
   },
 
   updateCamposBasicos: (idProducto, producto) => {
-  return new Promise((resolve, reject) => {
-    const query = 'UPDATE productos SET  ? WHERE Id_producto = ?';
-    db.query(query, [producto, idProducto], (err, result) => {
-      if (err) return reject(err);
-      resolve(result);
+    return new Promise((resolve, reject) => {
+      const query = 'UPDATE productos SET  ? WHERE Id_producto = ?';
+      db.query(query, [producto, idProducto], (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
     });
-  });
-},
+  },
 
-  delete: (idProducto, callback) => {
-    db.query('DELET FROM productos WHERE Id_producto = ?', [idProducto], (err, result) => {
+  delete: (idProducto, actor, callback) => {
+    db.query('UPDATE productos SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE Id_producto = ? AND deleted_at IS NULL', [actor, actor, idProducto], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);

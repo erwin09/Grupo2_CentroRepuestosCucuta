@@ -1,13 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const productoController = require('../controllers/productos.controller');
+const { requireRole } = require('../middlewares/auth.middleware');
 
-router.post('/', productoController.createProducto);
+router.post('/', requireRole('superadmin', 'administrador'), productoController.createProducto);
 router.get('/', productoController.getAllProductos);
 router.get('/tabla', productoController.getTablaProductos);
-router.post('/crearcompleto', productoController.createProductoCompleto);
+router.post('/crearcompleto', requireRole('superadmin', 'administrador'), productoController.createProductoCompleto);
 router.get('/:id', productoController.getProductoById);
-router.put('/:id', productoController.updateProducto);
-router.put('/editar-completo/:id', productoController.updateProductoCompleto);
+router.put('/:id', requireRole('superadmin', 'administrador'), productoController.updateProducto);
+router.put('/editar-completo/:id', requireRole('superadmin', 'administrador'), productoController.updateProductoCompleto);
 
 module.exports = router;

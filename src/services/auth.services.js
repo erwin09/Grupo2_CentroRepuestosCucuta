@@ -4,7 +4,10 @@ const jwt = require('jsonwebtoken');
 
 const login = async (Num_doc, contraseña) => {
     return new Promise((resolve, reject) => {
-        const query = 'SELECT * FROM usuarios WHERE Num_doc = ?';
+        const query = `
+            SELECT Num_doc, nombre_usuario, rol, estado, contrasena
+            FROM usuarios
+            WHERE Num_doc = ? AND deleted_at IS NULL`;
         db.query(query, [Num_doc], async (err, results) => {
             if (err) return reject({ status: 500, message: 'Error del servidor', error: err });
             //verifica si el usuario esta en la base de datos
@@ -25,8 +28,7 @@ const login = async (Num_doc, contraseña) => {
             //encriptación
             const token = jwt.sign(
                 {
-                    Num_doc: usuario.Num_doc,
-                    rol: usuario.rol
+                    sub: usuario.Num_doc
                 },
                 process.env.JWT_SECRET,
                 { expiresIn: '2h' }

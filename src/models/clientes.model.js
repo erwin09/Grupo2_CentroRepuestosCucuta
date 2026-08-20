@@ -18,9 +18,22 @@ const Cliente = {
     });
   },
 
+  assignRole: (numdoc, roleName, callback) => {
+    const query = `
+      INSERT INTO usuario_roles (usuario_num_doc, rol_id)
+      SELECT ?, id FROM roles WHERE nombre = ?
+      ON DUPLICATE KEY UPDATE deleted_at = NULL, deleted_by = NULL, updated_at = CURRENT_TIMESTAMP`;
+    db.query(query, [numdoc, roleName], callback);
+  },
+
   // Obtener todos los clientes
   getAll: (callback) => {
-    const query = 'SELECT * FROM usuarios';
+    const query = `
+      SELECT Num_doc, tip_doc, nombre_usuario, apellidos, telefono, email,
+             rol, estado, direccion, fecha_registro, created_at, created_by,
+             updated_at, updated_by, deleted_at, deleted_by
+      FROM usuarios
+      WHERE deleted_at IS NULL`;
     db.query(query, (err, results) => {
       if (err) {
         console.error(err);
@@ -32,7 +45,12 @@ const Cliente = {
 
   // Obtener un cliente por su ID
   getById: (numdoc, callback) => {
-    const query = 'SELECT * FROM usuarios WHERE Num_doc = ?';
+    const query = `
+      SELECT Num_doc, tip_doc, nombre_usuario, apellidos, telefono, email,
+             rol, estado, direccion, fecha_registro, created_at, created_by,
+             updated_at, updated_by, deleted_at, deleted_by
+      FROM usuarios
+      WHERE Num_doc = ? AND deleted_at IS NULL`;
     db.query(query, [numdoc], (err, results) => {
       if (err) {
         console.error(err);
@@ -105,13 +123,16 @@ const Cliente = {
         clienteFiltrado[campo] = cliente[campo];
       }
     });
-    const query = 'UPDATE usuarios SET ? WHERE Num_doc = ?';
-    db.query(query, [cliente, numdoc], (err, results) => {
+    if (cliente.updated_by !== undefined) {
+      clienteFiltrado.updated_by = cliente.updated_by;
+    }
+    const query = 'UPDATE usuarios SET ? WHERE Num_doc = ? AND deleted_at IS NULL';
+    db.query(query, [clienteFiltrado, numdoc], (err, results) => {
       if (err) {
         console.error(err);
         return callback(err);
       }
-      db.query('SELECT * FROM usuarios WHERE Num_doc =?', [numdoc], (err2, rows) => {
+      db.query('SELECT Num_doc, tip_doc, nombre_usuario, apellidos, telefono, email, rol, estado, direccion, fecha_registro, created_at, created_by, updated_at, updated_by FROM usuarios WHERE Num_doc = ? AND deleted_at IS NULL', [numdoc], (err2, rows) => {
         if (err2) {
           console.error(err2);
           return callback(err2);
@@ -122,9 +143,26 @@ const Cliente = {
   },
 
   // Eliminar un cliente
-  delete: (numdoc, callback) => {
-    const query = 'DELETE FROM usuarios WHERE Num_doc = ?';
-    db.query(query, [numdoc], (err, results) => {
+  delete: (numdoc, actor, callback) => {
+    const query = `
+      UPDATE usuarios
+      SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ?
+      WHERE Num_doc = ? AND deleted_at IS NULL`;
+    db.query(query, [actor, actor, numdoc], (err, results) => {
+      if (err) {
+        console.error(err);
+        return callback(err);
+      }
+      callback(null, results);
+    });
+  },
+
+  restore: (numdoc, actor, callback) => {
+    const query = `
+      UPDATE usuarios
+      SET deleted_at = NULL, deleted_by = NULL, updated_at = CURRENT_TIMESTAMP, updated_by = ?
+      WHERE Num_doc = ? AND deleted_at IS NOT NULL`;
+    db.query(query, [actor, numdoc], (err, results) => {
       if (err) {
         console.error(err);
         return callback(err);

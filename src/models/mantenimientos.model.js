@@ -30,6 +30,7 @@ const Mantenimiento = {
     LEFT JOIN servicios s ON ds.ID_servicio = s.Id_servicios
     LEFT JOIN detalles_producto dp ON m.Id_mantenimientos = dp.ID_mantenimiento
     LEFT JOIN productos p ON dp.ID_producto = p.Id_producto
+    WHERE m.deleted_at IS NULL AND v.deleted_at IS NULL AND u.deleted_at IS NULL
     GROUP BY m.Id_mantenimientos, m.fecha, v.placa, m.descripcion, u.nombre_usuario;`
     db.query(query, (err, result) => {
       if (err) {
@@ -56,7 +57,7 @@ const Mantenimiento = {
     LEFT JOIN servicios s ON ds.ID_servicio = s.Id_servicios
     LEFT JOIN detalles_producto dp ON m.Id_mantenimientos = dp.ID_mantenimiento
     LEFT JOIN productos p ON dp.ID_producto = p.Id_producto
-    WHERE u.Num_doc = ?
+    WHERE u.Num_doc = ? AND m.deleted_at IS NULL AND v.deleted_at IS NULL AND u.deleted_at IS NULL
     GROUP BY m.Id_mantenimientos, m.fecha, v.placa, u.nombre_usuario
     ORDER BY m.fecha DESC
   `;
@@ -71,7 +72,7 @@ const Mantenimiento = {
   },
 
   getById: (idMantenimiento, callback) => {
-    db.query('SELECT * FROM mantenimientos WHERE Id_mantenimientos = ?', [idMantenimiento], (err, result) => {
+    db.query('SELECT * FROM mantenimientos WHERE Id_mantenimientos = ? AND deleted_at IS NULL', [idMantenimiento], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -91,8 +92,8 @@ const Mantenimiento = {
     });
   },
 
-  delete: (idMantenimiento, callback) => {
-    db.query('DELET FROM mantenimientos WHERE Id_mantenimientos = ?', [idMantenimiento], (err, result) => {
+  delete: (idMantenimiento, actor, callback) => {
+    db.query('UPDATE mantenimientos SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE Id_mantenimientos = ? AND deleted_at IS NULL', [actor, actor, idMantenimiento], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);

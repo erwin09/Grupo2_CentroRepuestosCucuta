@@ -7,8 +7,8 @@ const Proveedor = {
       if (err) {
         console.error(err);
         return callback(err);
-      } 
-      
+      }
+
       const insertedId = proveedor.Id_proveedor;
       const selectQuery = `SELECT * FROM proveedores WHERE Id_proveedor = ?`;
       db.query(selectQuery, [insertedId], (err, rows) => {
@@ -35,7 +35,7 @@ const Proveedor = {
   },
 
   getAll: (callback) => {
-    db.query('SELEct * FROM proveedores', (err, result) => {
+    db.query('SELECT * FROM proveedores WHERE deleted_at IS NULL', (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -45,7 +45,7 @@ const Proveedor = {
   },
 
   getById: (idProveedor, callback) => {
-    db.query('SELECT * FROM proveedores WHERE Id_proveedor = ?', [idProveedor], (err, result) => {
+    db.query('SELECT * FROM proveedores WHERE Id_proveedor = ? AND deleted_at IS NULL', [idProveedor], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);
@@ -77,8 +77,8 @@ const Proveedor = {
     });
   },
 
-  delete: (idProveedor, callback) => {
-    db.query('DELET FROM proveedores WHERE Id_proveedor = ?', [idProveedor], (err, result) => {
+  delete: (idProveedor, actor, callback) => {
+    db.query('UPDATE proveedores SET deleted_at = CURRENT_TIMESTAMP, deleted_by = ?, updated_at = CURRENT_TIMESTAMP, updated_by = ? WHERE Id_proveedor = ? AND deleted_at IS NULL', [actor, actor, idProveedor], (err, result) => {
       if (err) {
         console.error(err);
         return callback(err);

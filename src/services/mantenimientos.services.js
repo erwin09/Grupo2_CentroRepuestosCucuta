@@ -11,7 +11,7 @@ const crearMantenimiento = async (datos) => {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoMantenimiento = { Id_mantenimientos, fecha, descripcion, ID_vehiculo };
+  const nuevoMantenimiento = { Id_mantenimientos, fecha, descripcion, ID_vehiculo, created_by: datos.created_by, updated_by: datos.updated_by };
   return new Promise((resolve, reject) => {
     Historial.create(nuevoMantenimiento, (err, result) => {
       if (err) return reject(err);
@@ -46,17 +46,17 @@ const crearMantenimientoCompleto = async (datos) => {
     throw new Error('Todos los campos son necesarios');
   }
 
-  const nuevoMantenimiento = { Id_mantenimientos, fecha, descripcion, ID_vehiculo };
+  const nuevoMantenimiento = { Id_mantenimientos, fecha, descripcion, ID_vehiculo, created_by: datos.created_by, updated_by: datos.updated_by };
   await crearMantenimiento(nuevoMantenimiento);
 
   for (const producto of productos) {
     console.log("producto que van ser guardados", producto);
-    await detPro.crearDetalleProducto(producto)
+    await detPro.crearDetalleProducto({ ...producto, created_by: datos.created_by, updated_by: datos.updated_by })
   }
 
   for (const servicio of servicios) {
     console.log("servicios que van ser guardados", servicio);
-    await detSer.crearDetalleServicio(servicio)
+    await detSer.crearDetalleServicio({ ...servicio, created_by: datos.created_by, updated_by: datos.updated_by })
   }
 
   const calcularFechaProgramada = (fechaBase, meses) => {
@@ -69,7 +69,9 @@ const crearMantenimientoCompleto = async (datos) => {
     await detNot.crearDetalleNotificacion({
       ID_mantenimiento: Id_mantenimientos,
       ID_notificacion: notificacion.ID_notificacion,
-      fecha_programada: fecha_programada
+      fecha_programada: fecha_programada,
+      created_by: datos.created_by,
+      updated_by: datos.updated_by
     })
   }
 
